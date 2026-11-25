@@ -11,7 +11,8 @@ func handlerLogin(s *state, cmd command) error {
 		return fmt.Errorf("command must be login\n")
 	}
 
-	s.Config.CurrentUserName = cmd.Args[0]
+	s.Config.CurrentUserName = cmd.Args[1]
+	s.Config.SetUser(cmd.Args[1], "./" )
 
 	fmt.Println("username has been set.")
 
