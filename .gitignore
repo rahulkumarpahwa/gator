@@ -1,0 +1,17 @@
+/build
+/bin
+
+# Secrets & local configuration (never commit real credentials)
+.env
+*.env
+!.env.example
+*.yaml
+
+# temp files
+/downloads/
+/database/
+
+# OS / editor noise
+*.exe
+*.log
+.DS_Store
