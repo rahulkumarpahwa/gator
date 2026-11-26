@@ -2,7 +2,7 @@ package config
 
 import (
 	"encoding/json"
-	"fmt"
+	"log"
 	"os"
 )
 
@@ -13,37 +13,43 @@ type Config struct {
 	CurrentUserName string `json:"current_user_name,omitempty"`
 }
 
+var filePath = ""
+
 func Read(path string) *Config {
 	var config Config
 
+	filePath = path
+
 	b, err := os.ReadFile(path + configFileName)
 	if err != nil {
-		fmt.Printf("error reading config file : %v", err)
+		log.Printf("error reading config file : %v\n", err)
 		return nil
 	}
 
 	err = json.Unmarshal(b, &config)
 	if err != nil {
-		fmt.Printf("error unmarshalling config file : %v", err)
+		log.Printf("error unmarshalling config file : %v\n", err)
 		return nil
 	}
+
+	log.Println("config has been read.")
 
 	return &config
 }
 
-func (cfg *Config) SetUser(currentUserName string, path string) {
+func (cfg *Config) SetUser(currentUserName string) error {
 	cfg.CurrentUserName = currentUserName
 
 	b, err := json.Marshal(cfg)
 
 	if err != nil {
-		fmt.Printf("error marshalling config file in setUser : %v", err)
-		return
+		return err
 	}
 
-	err = os.WriteFile(path+configFileName, b, 0644)
+	err = os.WriteFile(filePath+configFileName, b, 0644)
 	if err != nil {
-		fmt.Printf("error writing config file : %v", err)
-		return
+		return err
 	}
+	
+	return nil
 }

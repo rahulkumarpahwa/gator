@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"os"
 
 	"github.com/rahulkumarpahwa/gator/internal/config"
@@ -16,7 +16,6 @@ type state struct {
 func main() {
 
 	cfg := config.Read("./")
-	fmt.Println(cfg)
 
 	st := state{
 		Config: cfg,
@@ -28,22 +27,21 @@ func main() {
 
 	cmds.register("login", handlerLogin)
 
-	args := os.Args
-
-	if len(args) < 2 {
-		fmt.Println("not enough arguments. try again.")
-		os.Exit(1)
+	if len(os.Args) < 2 {
+		log.Fatal("Usage: cli <command> [args...]")
 	}
 
-	
-	switch args[1] {
-	
+	cmdName := os.Args[1]
+	cmdArgs := os.Args[2:]
+
+	switch cmdName {
 	case "login":
-		cmds.run(&st, command{
-			Name : "login",
-			Args: args[1:],
+		err := cmds.run(&st, command{
+			Name: "login",
+			Args: cmdArgs,
 		})
+		if err != nil {
+			log.Printf("%v", err)
+		}
 	}
-
-
 }
