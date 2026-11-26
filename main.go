@@ -42,6 +42,7 @@ func main() {
 	cmds.register("reset", handlerReset)
 	cmds.register("users", handlerUsers)
 	cmds.register("agg", handlerAgg)
+	cmds.register("addfeed", handlerAddFeed)
 
 	if len(os.Args) < 2 {
 		log.Fatal("Usage: cli <command> [args...]")
@@ -88,6 +89,15 @@ func main() {
 		}
 
 	case "agg":
+		err := cmds.run(&st, command{
+			Name: cmdName,
+			Args: cmdArgs,
+		})
+		if err != nil {
+			log.Fatalf("%v\n", err)
+		}
+
+	case "addfeed":
 		err := cmds.run(&st, command{
 			Name: cmdName,
 			Args: cmdArgs,

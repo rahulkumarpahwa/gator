@@ -3,7 +3,10 @@ package main
 import (
 	"context"
 	"fmt"
+	"time"
 
+	"github.com/google/uuid"
+	"github.com/rahulkumarpahwa/gator/internal/database"
 	"github.com/rahulkumarpahwa/gator/internal/feed"
 )
 
@@ -22,6 +25,38 @@ func handlerAgg(s *state, cmd command) error {
 	}
 
 	fmt.Println(feed)
+
+	return nil
+}
+
+func handlerAddFeed(s *state, cmd command) error {
+	if len(cmd.Args) != 2 {
+		return fmt.Errorf("usage: %s <name> <url>\n", cmd.Name)
+	}
+
+	if cmd.Name != "addfeed" {
+		return fmt.Errorf("command must be addfeed\n")
+	}
+
+	user, err := s.db.GetUser(context.Background(), s.Config.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	feed, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name:      cmd.Args[0],
+		Url:       cmd.Args[1],
+		UserID:    user.ID,
+	})
+
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Feed Name : %s, Feed URL: %s, added for the UserID: %v", feed.Name, feed.Url, feed.UserID)
 
 	return nil
 }
