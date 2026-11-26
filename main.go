@@ -19,7 +19,6 @@ type state struct {
 }
 
 func main() {
-
 	cfg := config.Read("./")
 
 	db, err := sql.Open("postgres", cfg.DBUrl)
@@ -55,7 +54,7 @@ func main() {
 			Args: cmdArgs,
 		})
 		if err != nil {
-			log.Printf("%v", err)
+			log.Fatalf("%v", err)
 		}
 
 	case "register":

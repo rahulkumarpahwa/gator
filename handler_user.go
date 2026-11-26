@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/rahulkumarpahwa/gator/extra"
 	"github.com/rahulkumarpahwa/gator/internal/database"
 )
 
@@ -21,11 +22,19 @@ func handlerLogin(s *state, cmd command) error {
 		return fmt.Errorf("command must be login\n")
 	}
 
-	err := s.Config.SetUser(cmd.Args[0])
+	user, err := s.db.GetUser(context.Background(), cmd.Args[0])
 	if err != nil {
 		return err
 	}
 
+	err = s.Config.SetUser(user.Name)
+	if err != nil {
+		return err
+	}
+
+	// extra need to be removed later
+	extra.CopyToRoot(".gatorconfig.json")
+	
 	log.Printf("%s username has been set.\n", cmd.Args[0])
 
 	return nil
@@ -41,6 +50,11 @@ func handlerRegister(s *state, cmd command) error {
 		return fmt.Errorf("command must be register\n")
 	}
 
+	err := s.Config.SetUser(cmd.Args[0])
+	if err != nil {
+		return err
+	}
+
 	user, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
 		ID: uuid.New(),
 		CreatedAt: time.Now(),
@@ -50,6 +64,9 @@ func handlerRegister(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
+
+	// extra need to be removed later
+	extra.CopyToRoot(".gatorconfig.json")
 
 	log.Printf("%s has been registered at %v", user.Name, user.CreatedAt)
 
