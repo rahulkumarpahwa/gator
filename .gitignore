@@ -7,9 +7,6 @@
 !.env.example
 *.yaml
 
-# temp files
-/downloads/
-/database/
 
 # OS / editor noise
 *.exe
