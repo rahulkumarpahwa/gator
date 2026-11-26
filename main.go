@@ -4,21 +4,34 @@ import (
 	"log"
 	"os"
 
+	"database/sql"
+
+	_ "github.com/lib/pq"
 	"github.com/rahulkumarpahwa/gator/internal/config"
+	"github.com/rahulkumarpahwa/gator/internal/database"
 )
 
 // NOTE: no auth in this app, anyone with postgres url (with its credentials) and name can start the app.
 
 type state struct {
 	Config *config.Config
+	db     *database.Queries
 }
 
 func main() {
 
 	cfg := config.Read("./")
 
+	db, err := sql.Open("postgres", cfg.DBUrl)
+	if err != nil {
+		log.Fatalf("error opening db %v", err)
+	}
+
+	queries := database.New(db)
+
 	st := state{
 		Config: cfg,
+		db:     queries,
 	}
 
 	cmds := commands{
@@ -26,6 +39,7 @@ func main() {
 	}
 
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 
 	if len(os.Args) < 2 {
 		log.Fatal("Usage: cli <command> [args...]")
@@ -37,11 +51,21 @@ func main() {
 	switch cmdName {
 	case "login":
 		err := cmds.run(&st, command{
-			Name: "login",
+			Name: cmdName,
 			Args: cmdArgs,
 		})
 		if err != nil {
 			log.Printf("%v", err)
 		}
+
+	case "register":
+		err := cmds.run(&st, command{
+			Name: cmdName,
+			Args: cmdArgs,
+		})
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+
 	}
 }
