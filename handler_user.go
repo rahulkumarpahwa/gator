@@ -34,7 +34,7 @@ func handlerLogin(s *state, cmd command) error {
 
 	// extra need to be removed later
 	extra.CopyToRoot(".gatorconfig.json")
-	
+
 	log.Printf("%s username has been set.\n", cmd.Args[0])
 
 	return nil
@@ -56,10 +56,10 @@ func handlerRegister(s *state, cmd command) error {
 	}
 
 	user, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
-		ID: uuid.New(),
+		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
-		Name: cmd.Args[0],
+		Name:      cmd.Args[0],
 	})
 	if err != nil {
 		return err
@@ -69,6 +69,27 @@ func handlerRegister(s *state, cmd command) error {
 	extra.CopyToRoot(".gatorconfig.json")
 
 	log.Printf("%s has been registered at %v", user.Name, user.CreatedAt)
+
+	return nil
+}
+
+func handlerReset(s *state, cmd command) error {
+	if len(cmd.Args) > 1 {
+		return fmt.Errorf("usage: %s\n", cmd.Name)
+	}
+
+	if cmd.Name != "reset" {
+		return fmt.Errorf("command must be reset\n")
+	}
+
+
+	err := s.db.DeleteUsers(context.Background())
+
+	if err != nil {
+		return err
+	}
+
+	log.Printf("all users has been reset at %v", time.Now().Format("2006-01-02 15:04:05"))
 
 	return nil
 }
