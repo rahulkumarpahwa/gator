@@ -82,7 +82,6 @@ func handlerReset(s *state, cmd command) error {
 		return fmt.Errorf("command must be reset\n")
 	}
 
-
 	err := s.db.DeleteUsers(context.Background())
 
 	if err != nil {
@@ -90,6 +89,31 @@ func handlerReset(s *state, cmd command) error {
 	}
 
 	log.Printf("all users has been reset at %v", time.Now().Format("2006-01-02 15:04:05"))
+
+	return nil
+}
+
+func handlerUsers(s *state, cmd command) error {
+	if len(cmd.Args) > 1 {
+		return fmt.Errorf("usage: %s\n", cmd.Name)
+	}
+
+	if cmd.Name != "users" {
+		return fmt.Errorf("command must be users\n")
+	}
+
+	users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return err
+	}
+
+	for _, user := range users {
+		if s.Config.CurrentUserName == user.Name {
+			fmt.Printf("* %s (current)\n", user.Name)
+			continue
+		}
+		fmt.Printf("* %s", user.Name)
+	}
 
 	return nil
 }
