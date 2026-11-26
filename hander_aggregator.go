@@ -60,3 +60,23 @@ func handlerAddFeed(s *state, cmd command) error {
 
 	return nil
 }
+
+func handlerFeeds(s *state, cmd command) error {
+	if len(cmd.Args) >= 1 {
+		return fmt.Errorf("usage: %s\n", cmd.Name)
+	}
+
+	if cmd.Name != "feeds" {
+		return fmt.Errorf("command must be feeds\n")
+	}
+
+	feedsWithUser, err := s.db.GetFeedsWithUser(context.Background())
+	if err != nil {
+		return err
+	}
+
+	for _, feed := range feedsWithUser {
+		fmt.Printf("%s\n %s\n %s\n", feed.Name, feed.Url, feed.UserName)
+	}
+	return nil
+}

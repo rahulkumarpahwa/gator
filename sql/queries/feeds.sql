@@ -2,3 +2,19 @@
 INSERT INTO feeds (id, created_at, updated_at, name, user_id, url)
 VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
+
+-- name: GetFeeds :many
+SELECT id, created_at, updated_at, name, user_id, url FROM feeds;
+
+
+-- name: GetFeedsWithUser :many
+SELECT
+    f.id,
+    f.created_at,
+    f.updated_at,
+    f.name,
+    f.user_id,
+    f.url,
+    u.name AS user_name
+FROM feeds f
+JOIN users u ON u.id = f.user_id;
