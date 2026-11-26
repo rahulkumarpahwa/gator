@@ -74,7 +74,7 @@ func handlerRegister(s *state, cmd command) error {
 }
 
 func handlerReset(s *state, cmd command) error {
-	if len(cmd.Args) > 1 {
+	if len(cmd.Args) >=1 {
 		return fmt.Errorf("usage: %s\n", cmd.Name)
 	}
 
@@ -94,7 +94,7 @@ func handlerReset(s *state, cmd command) error {
 }
 
 func handlerUsers(s *state, cmd command) error {
-	if len(cmd.Args) > 1 {
+	if len(cmd.Args) >= 1 {
 		return fmt.Errorf("usage: %s\n", cmd.Name)
 	}
 
