@@ -110,3 +110,24 @@ func handlerFollows(s *state, cmd command) error {
 	fmt.Printf("%s\n%s\n", feedsFollowRow.FeedName, feedsFollowRow.UserName)
 	return nil
 }
+
+func handlerFollowing(s *state, cmd command) error {
+	if len(cmd.Args) > 1 {
+		return fmt.Errorf("usage: %s\n", cmd.Name)
+	}
+
+	if cmd.Name != "following" {
+		return fmt.Errorf("command must be following\n")
+	}
+
+	feedsFollowed, err := s.db.GetFeedFollowsForUser(context.Background(), s.Config.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	for _, ff := range feedsFollowed {
+		fmt.Printf("%s\n", ff.FeedName)
+	}
+
+	return nil
+}
