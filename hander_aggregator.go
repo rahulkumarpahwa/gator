@@ -29,18 +29,13 @@ func handlerAgg(s *state, cmd command) error {
 	return nil
 }
 
-func handlerAddFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command, user database.User) error {
 	if len(cmd.Args) != 2 {
 		return fmt.Errorf("usage: %s <name> <url>\n", cmd.Name)
 	}
 
 	if cmd.Name != "addfeed" {
 		return fmt.Errorf("command must be addfeed\n")
-	}
-
-	user, err := s.db.GetUser(context.Background(), s.Config.CurrentUserName)
-	if err != nil {
-		return err
 	}
 
 	feed, err := s.db.CreateFeed(context.Background(), database.CreateFeedParams{
@@ -61,11 +56,9 @@ func handlerAddFeed(s *state, cmd command) error {
 		FeedID: feed.ID,
 	})
 
-	
 	if err != nil {
 		return err
 	}
-
 
 	fmt.Printf("Feed Name : %s, Feed URL: %s, added for the UserID: %v", feed.Name, feed.Url, feed.UserID)
 
@@ -92,18 +85,13 @@ func handlerFeeds(s *state, cmd command) error {
 	return nil
 }
 
-func handlerFollows(s *state, cmd command) error {
+func handlerFollows(s *state, cmd command, user database.User) error {
 	if len(cmd.Args) != 1 {
 		return fmt.Errorf("usage: %s <url>\n", cmd.Name)
 	}
 
 	if cmd.Name != "follow" {
 		return fmt.Errorf("command must be follow\n")
-	}
-
-	user, err := s.db.GetUser(context.Background(), s.Config.CurrentUserName)
-	if err != nil {
-		return err
 	}
 
 	feed, err := s.db.GetFeedWithUrl(context.Background(), cmd.Args[0])
@@ -122,7 +110,7 @@ func handlerFollows(s *state, cmd command) error {
 	return nil
 }
 
-func handlerFollowing(s *state, cmd command) error {
+func handlerFollowing(s *state, cmd command, user database.User) error {
 	if len(cmd.Args) > 1 {
 		return fmt.Errorf("usage: %s\n", cmd.Name)
 	}
@@ -131,7 +119,7 @@ func handlerFollowing(s *state, cmd command) error {
 		return fmt.Errorf("command must be following\n")
 	}
 
-	feedsFollowed, err := s.db.GetFeedFollowsForUser(context.Background(), s.Config.CurrentUserName)
+	feedsFollowed, err := s.db.GetFeedFollowsForUser(context.Background(), user.Name)
 	if err != nil {
 		return err
 	}
