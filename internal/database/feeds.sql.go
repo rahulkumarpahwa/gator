@@ -48,6 +48,33 @@ func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, e
 	return i, err
 }
 
+const getFeedWithUrl = `-- name: GetFeedWithUrl :one
+SELECT id, created_at, updated_at, name, user_id, url FROM feeds WHERE url = $1
+`
+
+type GetFeedWithUrlRow struct {
+	ID        uuid.UUID
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	Name      string
+	UserID    uuid.UUID
+	Url       string
+}
+
+func (q *Queries) GetFeedWithUrl(ctx context.Context, url string) (GetFeedWithUrlRow, error) {
+	row := q.db.QueryRowContext(ctx, getFeedWithUrl, url)
+	var i GetFeedWithUrlRow
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Name,
+		&i.UserID,
+		&i.Url,
+	)
+	return i, err
+}
+
 const getFeeds = `-- name: GetFeeds :many
 SELECT id, created_at, updated_at, name, user_id, url FROM feeds
 `

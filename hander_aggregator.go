@@ -80,3 +80,33 @@ func handlerFeeds(s *state, cmd command) error {
 	}
 	return nil
 }
+
+func handlerFollows(s *state, cmd command) error {
+	if len(cmd.Args) != 1 {
+		return fmt.Errorf("usage: %s <url>\n", cmd.Name)
+	}
+
+	if cmd.Name != "follow" {
+		return fmt.Errorf("command must be follow\n")
+	}
+
+	user, err := s.db.GetUser(context.Background(), s.Config.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	feed, err := s.db.GetFeedWithUrl(context.Background(), cmd.Args[0])
+	if err != nil {
+		return err
+	}
+
+	feedsFollowRow, err := s.db.CreateFeedFollow(context.Background(), database.CreateFeedFollowParams{
+		UserID: user.ID,
+		FeedID: feed.ID,
+	})
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s\n%s\n", feedsFollowRow.FeedName, feedsFollowRow.UserName)
+	return nil
+}

@@ -18,3 +18,7 @@ SELECT
     u.name AS user_name
 FROM feeds f
 JOIN users u ON u.id = f.user_id;
+
+
+-- name: GetFeedWithUrl :one
+SELECT id, created_at, updated_at, name, user_id, url FROM feeds WHERE url = $1;
