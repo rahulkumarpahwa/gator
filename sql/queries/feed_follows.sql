@@ -20,3 +20,6 @@ FROM feed_follows
 INNER JOIN feeds ON feed_follows.feed_id = feeds.id
 INNER JOIN users ON feed_follows.user_id = users.id
 WHERE users.name = sqlc.arg('user_name');
+
+-- name: DeleteFeedFollowsForUserIDAndFeedID :exec
+DELETE FROM feed_follows WHERE user_id = $1 AND feed_id = $2;

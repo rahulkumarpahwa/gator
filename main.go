@@ -46,6 +46,7 @@ func main() {
 	cmds.register("feeds", handlerFeeds)
 	cmds.register("follow", st.middlewareLoggedIn(handlerFollows))
 	cmds.register("following", st.middlewareLoggedIn(handlerFollowing))
+	cmds.register("unfollow", st.middlewareLoggedIn(handlerUnFollow))
 
 	if len(os.Args) < 2 {
 		log.Fatal("Usage: cli <command> [args...]")
@@ -128,6 +129,15 @@ func main() {
 		}
 
 	case "following":
+		err := cmds.run(&st, command{
+			Name: cmdName,
+			Args: cmdArgs,
+		})
+		if err != nil {
+			log.Fatalf("%v\n", err)
+		}
+
+	case "unfollow":
 		err := cmds.run(&st, command{
 			Name: cmdName,
 			Args: cmdArgs,
