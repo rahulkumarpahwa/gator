@@ -7,26 +7,32 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rahulkumarpahwa/gator/internal/database"
-	"github.com/rahulkumarpahwa/gator/internal/feed"
 )
 
 func handlerAgg(s *state, cmd command) error {
-	if len(cmd.Args) >= 1 {
-		return fmt.Errorf("usage: %s \n", cmd.Name)
+	if len(cmd.Args) != 1 {
+		return fmt.Errorf("usage: %s <time_between_reqs>\n write the duration like 1s, 1m, 1h\n", cmd.Name)
 	}
 
 	if cmd.Name != "agg" {
 		return fmt.Errorf("command must be agg\n")
 	}
 
-	feed, err := feed.FetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
+	timeBetweenRequests, err := time.ParseDuration(cmd.Args[0])
 	if err != nil {
 		return err
 	}
 
-	fmt.Println(feed)
+	
+	ticker := time.NewTicker(timeBetweenRequests)
+	for ; ; <-ticker.C {
+		fmt.Printf("Collecting feeds every %v\n", timeBetweenRequests)
+		err = s.ScrapeFeeds(context.Background())
+		if err != nil {
+			return err
+		}
+	}
 
-	return nil
 }
 
 func handlerAddFeed(s *state, cmd command, user database.User) error {
