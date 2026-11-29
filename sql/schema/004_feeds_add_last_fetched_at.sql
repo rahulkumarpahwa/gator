@@ -1,7 +1,7 @@
 -- +goose Up
 ALTER TABLE feeds
-    ADD COLUMN last_fetched_at TIMESTAMP DEFAULT NULL;   
+ADD COLUMN last_fetched_at TIMESTAMP DEFAULT NULL;
 
 -- +goose Down
 ALTER TABLE feed_follows
-    DROP COLUMN IF EXISTS last_fetched_at;   
+DROP COLUMN IF EXISTS last_fetched_at;
