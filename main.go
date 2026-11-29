@@ -47,6 +47,7 @@ func main() {
 	cmds.register("follow", st.middlewareLoggedIn(handlerFollows))
 	cmds.register("following", st.middlewareLoggedIn(handlerFollowing))
 	cmds.register("unfollow", st.middlewareLoggedIn(handlerUnFollow))
+	cmds.register("browse", st.middlewareLoggedIn(handlerBrowse))
 
 	if len(os.Args) < 2 {
 		log.Fatal("Usage: cli <command> [args...]")
@@ -145,6 +146,16 @@ func main() {
 		if err != nil {
 			log.Fatalf("%v\n", err)
 		}
+
+	case "browse":
+		err := cmds.run(&st, command{
+			Name: cmdName,
+			Args: cmdArgs,
+		})
+		if err != nil {
+			log.Fatalf("%v\n", err)
+		}
+
 
 	default:
 		log.Fatalf("%s - invalid command\n", cmdName)

@@ -30,14 +30,13 @@ func (s state) ScrapeFeeds(ctx context.Context) error {
 
 	for _, item := range rss.Channel.Item {
 
-		pubDate, err := time.Parse(time.DateTime, item.PubDate)
+		pubDate, err := time.Parse(time.RFC1123Z, item.PubDate)
 		if err != nil {
 			return err
 		}
 
 		_, err = s.db.CreatePost(ctx, database.CreatePostParams{
 			ID:          uuid.New(),
-			Name:        nextFeed.ID.String(),
 			CreatedAt:   time.Now(),
 			UpdatedAt:   time.Now(),
 			Title:       item.Title,

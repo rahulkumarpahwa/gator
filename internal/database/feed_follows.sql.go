@@ -74,6 +74,7 @@ func (q *Queries) DeleteFeedFollowsForUserIDAndFeedID(ctx context.Context, arg D
 const getFeedFollowsForUser = `-- name: GetFeedFollowsForUser :many
 SELECT 
     feeds.name AS feed_name,
+    feeds.id AS feed_id,
     users.name As user_name
 FROM feed_follows
 INNER JOIN feeds ON feed_follows.feed_id = feeds.id
@@ -83,6 +84,7 @@ WHERE users.name = $1
 
 type GetFeedFollowsForUserRow struct {
 	FeedName string
+	FeedID   uuid.UUID
 	UserName string
 }
 
@@ -95,7 +97,7 @@ func (q *Queries) GetFeedFollowsForUser(ctx context.Context, userName string) ([
 	var items []GetFeedFollowsForUserRow
 	for rows.Next() {
 		var i GetFeedFollowsForUserRow
-		if err := rows.Scan(&i.FeedName, &i.UserName); err != nil {
+		if err := rows.Scan(&i.FeedName, &i.FeedID, &i.UserName); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

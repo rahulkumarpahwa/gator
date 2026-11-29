@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -23,7 +24,6 @@ func handlerAgg(s *state, cmd command) error {
 		return err
 	}
 
-	
 	ticker := time.NewTicker(timeBetweenRequests)
 	for ; ; <-ticker.C {
 		fmt.Printf("Collecting feeds every %v\n", timeBetweenRequests)
@@ -66,7 +66,7 @@ func handlerAddFeed(s *state, cmd command, user database.User) error {
 		return err
 	}
 
-	fmt.Printf("Feed Name : %s, Feed URL: %s, added for the UserID: %v", feed.Name, feed.Url, feed.UserID)
+	fmt.Printf("Feed Name : %s, Feed URL: %s, added for the UserID: %v...\n", feed.Name, feed.Url, feed.UserID.String()[:4])
 
 	return nil
 }
@@ -155,4 +155,44 @@ func handlerUnFollow(s *state, cmd command, user database.User) error {
 		UserID: user.ID,
 		FeedID: feed.ID,
 	})
+}
+
+func handlerBrowse(s *state, cmd command, user database.User) error {
+	if len(cmd.Args) != 1 {
+		return fmt.Errorf("usage: %s <limit>\n", cmd.Name)
+	}
+
+	if cmd.Name != "browse" {
+		return fmt.Errorf("command must be browse\n")
+	}
+
+	limit := 2
+	if cmd.Args[0] != "" {
+		n, err := strconv.Atoi(cmd.Args[0])
+		if err != nil {
+			return err
+		}
+		limit = n
+	}
+
+	feeds, err := s.db.GetFeedFollowsForUser(context.Background(), user.Name)
+	if err != nil {
+		return err
+	}
+
+	for _, feed := range feeds {
+		posts, err := s.db.GetPostsForUsers(context.Background(), database.GetPostsForUsersParams{
+			FeedID: feed.FeedID,
+			Limit:  int32(limit),
+		})
+		if err != nil {
+			return err
+		}
+
+		for i, post := range posts {
+			fmt.Printf("%d.\nTitle:%s\nDescription:%s\nURL:%s\nPublishedAt:%v\n", i, post.Title, post.Description.String, post.Url, post.PublishedAt.Time)
+		}
+
+	}
+	return nil
 }

@@ -14,14 +14,13 @@ import (
 )
 
 const createPost = `-- name: CreatePost :one
-INSERT INTO posts (id, name, created_at, updated_at, title, url, description, published_at, feed_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, name, created_at, updated_at, title, url, description, published_at, feed_id
+INSERT INTO posts (id, created_at, updated_at, title, url, description, published_at, feed_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING id, created_at, updated_at, title, url, description, published_at, feed_id
 `
 
 type CreatePostParams struct {
 	ID          uuid.UUID
-	Name        string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	Title       string
@@ -34,7 +33,6 @@ type CreatePostParams struct {
 func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) (Post, error) {
 	row := q.db.QueryRowContext(ctx, createPost,
 		arg.ID,
-		arg.Name,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 		arg.Title,
@@ -46,7 +44,6 @@ func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) (Post, e
 	var i Post
 	err := row.Scan(
 		&i.ID,
-		&i.Name,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Title,
@@ -59,29 +56,23 @@ func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) (Post, e
 }
 
 const getPostsForUsers = `-- name: GetPostsForUsers :many
-SELECT id, created_at, updated_at, title, url, description, published_at, feed_id FROM posts ORDER BY created_at DESC LIMIT $1
+SELECT id, created_at, updated_at, title, url, description, published_at, feed_id FROM posts WHERE feed_id = $1 ORDER BY created_at DESC LIMIT $2
 `
 
-type GetPostsForUsersRow struct {
-	ID          uuid.UUID
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-	Title       string
-	Url         string
-	Description sql.NullString
-	PublishedAt sql.NullTime
-	FeedID      uuid.UUID
+type GetPostsForUsersParams struct {
+	FeedID uuid.UUID
+	Limit  int32
 }
 
-func (q *Queries) GetPostsForUsers(ctx context.Context, limit int32) ([]GetPostsForUsersRow, error) {
-	rows, err := q.db.QueryContext(ctx, getPostsForUsers, limit)
+func (q *Queries) GetPostsForUsers(ctx context.Context, arg GetPostsForUsersParams) ([]Post, error) {
+	rows, err := q.db.QueryContext(ctx, getPostsForUsers, arg.FeedID, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []GetPostsForUsersRow
+	var items []Post
 	for rows.Next() {
-		var i GetPostsForUsersRow
+		var i Post
 		if err := rows.Scan(
 			&i.ID,
 			&i.CreatedAt,
